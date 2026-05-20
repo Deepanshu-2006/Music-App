@@ -294,6 +294,16 @@ async function main() {
   document.querySelector(".volume-slider").addEventListener("input", (e) => {
     audio.volume = e.target.value;
   });
+
+
+  // Responsive Sidebar Toggle
+  document.querySelector(".hamburger").addEventListener("click", () => {
+    document.querySelector(".left").classList.add("active");
+  });
+
+  document.querySelector(".close").addEventListener("click", () => {
+    document.querySelector(".left").classList.remove("active");
+  });
 }
 
 main();

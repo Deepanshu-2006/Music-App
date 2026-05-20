@@ -670,3 +670,113 @@ body {
 .flex {
     display: flex;
 }
+
+
+/* ── RESPONSIVE DESIGN ── */
+.hamburger {
+    display: none;
+    cursor: pointer;
+}
+
+.hamburger img {
+    width: 28px;
+    height: 28px;
+    filter: invert(1);
+    margin-right: 15px;
+}
+
+.close {
+    display: none;
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    cursor: pointer;
+}
+
+.close img {
+    width: 25px;
+    height: 25px;
+    filter: invert(1);
+}
+
+@media (max-width: 1100px) {
+    .content, .content2 {
+        display: none;
+    }
+    
+    .search input {
+        width: 200px;
+    }
+}
+
+@media (max-width: 768px) {
+    .hamburger {
+        display: block;
+    }
+
+    .left {
+        background-color: #000;
+        position: absolute;
+        left: -120%;
+        transition: all 0.3s ease;
+        z-index: 1000;
+        width: 350px;
+        max-width: 90vw;
+        height: 100vh;
+        top: 0;
+        padding-top: 60px;
+        margin-left: 0;
+    }
+    
+    .left.active {
+        left: 0;
+    }
+
+    .right {
+        width: 100vw;
+        margin-left: 0;
+    }
+
+    .close {
+        display: block;
+    }
+
+    .footer {
+        grid-template-columns: 1fr;
+        height: auto;
+        padding: 15px;
+        gap: 15px;
+        text-align: center;
+    }
+
+    .songinfo {
+        justify-self: center;
+        align-items: center;
+    }
+
+    .volume {
+        justify-self: center;
+    }
+    
+    .card {
+        width: 100%;
+        margin-right: 15px;
+        height: auto;
+    }
+    
+    .card img {
+        height: auto;
+        border-radius: 8px;
+    }
+    
+    .cardcontainer {
+        justify-content: center;
+        padding-right: 15px;
+    }
+}
+
+@media (max-width: 480px) {
+    .search input {
+        width: 130px;
+    }
+}
