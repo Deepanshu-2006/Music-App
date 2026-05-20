@@ -52,6 +52,13 @@
                     <button><img src="svg/create.svg" alt="create">Create</button>
                 </div>
             </div>
+            <div class="playlistPanel">
+                <div class="playlistPanel-head">
+                    <h4>Your Playlists</h4>
+                    <button id="create-playlist-btn">New</button>
+                </div>
+                <div class="playlist-list" id="playlist-list"></div>
+            </div>
             <div class="songsList">
                 <ul></ul>
             </div>
@@ -81,53 +88,242 @@
             </div>
         </div>
         <div class="right">
-            <div class="SpotifyPlaylists">
-                <h2>Artists</h2>
-                <div class="cardcontainer">
-                    <div class="card" data-artist="Masoom Sharma">
-                        <div class="play">
-                            <img src="svg/play.svg" alt="play">
+            <!-- HOME VIEW -->
+            <div id="home-view">
+                <div class="mobile-home-shell">
+                    <div class="mobile-hero">
+                        <p class="mobile-hero-kicker">Good evening</p>
+                        <h1>Pick up where you left off</h1>
+                        <p class="mobile-hero-copy">Jump back into your latest artists, favorite tracks, and quick picks without digging around.</p>
+                        <div class="mobile-section-head">
+                            <h2>Quick picks</h2>
                         </div>
-                        <img src="images/Masoom Sharma.jpeg" alt="">
-                        <h3>Masoom Sharma</h3>
-                        <p>Hits to boost your mood and fill you with energy</p>
+                        <div class="mobile-quick-grid" id="mobile-quick-grid"></div>
                     </div>
-                    <div class="card" data-artist="Diljit Dosanjh">
-                        <div class="play">
-                            <img src="svg/play.svg" alt="play">
+                    <div class="mobile-section">
+                        <div class="mobile-section-head">
+                            <h2>Recent searches</h2>
                         </div>
-                        <img src="images/Diljit .jpg" alt="">
-                        <h3>Diljit Dosanjh</h3>
-                        <p>Hit Punjabi Bangers</p>
+                        <div class="recent-search-chips" id="recent-search-chips"></div>
                     </div>
-                    <div class="card" data-artist="Karan Aujla">
-                        <div class="play">
-                            <img src="svg/play.svg" alt="play">
+                </div>
+                <div class="SpotifyPlaylists">
+                    <h2>Featured artists</h2>
+                    <div class="cardcontainer">
+                        <div class="card" data-artist="Masoom Sharma">
+                            <div class="play">
+                                <img src="svg/play.svg" alt="play">
+                            </div>
+                            <img src="images/Masoom Sharma.jpeg" alt="">
+                            <h3>Masoom Sharma</h3>
+                            <p>Hits to boost your mood and fill you with energy</p>
                         </div>
-                        <img src="images/karan-aujla.jpg" alt="">
-                        <h3>Karan Aujla</h3>
-                        <p>Chill Songs to lift up your mood</p>
-                    </div>
-                    <div class="card" data-artist="Yo Yo Honey Singh">
-                        <div class="play">
-                            <img src="svg/play.svg" alt="play">
+                        <div class="card" data-artist="Diljit Dosanjh">
+                            <div class="play">
+                                <img src="svg/play.svg" alt="play">
+                            </div>
+                            <img src="images/Diljit .jpg" alt="">
+                            <h3>Diljit Dosanjh</h3>
+                            <p>Hit Punjabi Bangers</p>
                         </div>
-                        <img src="images/Yo-Yo-Honey-Singh.jpg" alt="">
-                        <h3>Yo Yo Honey Singh</h3>
-                        <p>Bluetooth Era Legendary Songs</p>
-                    </div>
-                    <div class="card" data-artist="Babbu Maan">
-                        <div class="play">
-                            <img src="svg/play.svg" alt="play">
+                        <div class="card" data-artist="Karan Aujla">
+                            <div class="play">
+                                <img src="svg/play.svg" alt="play">
+                            </div>
+                            <img src="images/karan-aujla.jpg" alt="">
+                            <h3>Karan Aujla</h3>
+                            <p>Chill Songs to lift up your mood</p>
                         </div>
-                        <img src="images/Babbu Maan.jpg" alt="">
-                        <h3>Babbu Maan</h3>
-                        <p>Best Songs to charge you up</p>
+                        <div class="card" data-artist="Yo Yo Honey Singh">
+                            <div class="play">
+                                <img src="svg/play.svg" alt="play">
+                            </div>
+                            <img src="images/Yo-Yo-Honey-Singh.jpg" alt="">
+                            <h3>Yo Yo Honey Singh</h3>
+                            <p>Bluetooth Era Legendary Songs</p>
+                        </div>
+                        <div class="card" data-artist="Babbu Maan">
+                            <div class="play">
+                                <img src="svg/play.svg" alt="play">
+                            </div>
+                            <img src="images/Babbu Maan.jpg" alt="">
+                            <h3>Babbu Maan</h3>
+                            <p>Best Songs to charge you up</p>
+                        </div>
                     </div>
                 </div>
             </div>
+            <!-- ARTIST PAGE VIEW -->
+            <div id="artist-page" style="display:none;">
+                <div class="artist-page-header">
+                    <button class="back-btn" id="back-btn">
+                        <img src="svg/previous.svg" alt="back"> Back
+                    </button>
+                    <p class="artist-page-kicker">Verified artist</p>
+                    <img id="artist-page-img" src="" alt="" class="artist-page-img">
+                    <h1 id="artist-page-name"></h1>
+                    <p class="artist-page-subtitle" id="artist-page-subtitle">Popular tracks, essentials, and more</p>
+                    <div class="artist-page-actions">
+                        <button class="artist-primary-btn" id="artist-shuffle-btn">Shuffle Play</button>
+                        <button class="artist-secondary-btn" id="artist-like-btn">Follow</button>
+                    </div>
+                </div>
+                <div class="artist-highlight-strip" id="artist-highlight-strip"></div>
+                <div class="artist-songs-list" id="artist-songs-list"></div>
+            </div>
+            <!-- SEARCH RESULTS PAGE (mobile only) -->
+            <div id="search-results-page" style="display:none; padding-bottom:100px;">
+                <div class="artist-page-header" style="background: linear-gradient(to bottom, #1a1e2d 0%, #121212 100%);">
+                    <button class="back-btn" id="search-back-btn">
+                        <img src="svg/previous.svg" alt="back"> Back
+                    </button>
+                    <h1 id="search-results-title" style="font-size:26px; font-weight:900; font-family:'Poppins',sans-serif; color:#fff; margin:0;"></h1>
+                </div>
+                <div class="search-page-shell">
+                    <div class="search-summary-card" id="search-summary-card">
+                        <p class="search-summary-kicker">Search</p>
+                        <h3 id="search-summary-heading">Find a track</h3>
+                        <p id="search-summary-copy">Search by song title or artist and we’ll surface matching tracks here.</p>
+                    </div>
+                </div>
+                <div class="artist-songs-list" id="search-results-list"></div>
+            </div>
+            <div id="mobile-library-view" style="display:none;">
+                <div class="mobile-library-header">
+                    <p class="mobile-hero-kicker">Library</p>
+                    <h1>Your music space</h1>
+                    <p>Saved songs, custom playlists, and the tracks you keep coming back to.</p>
+                </div>
+                <div class="mobile-playlist-list" id="mobile-playlist-list"></div>
+                <div class="mobile-library-list" id="mobile-library-list"></div>
+            </div>
         </div>
     </div>
+    <!-- MOBILE PLAYER BAR -->
+    <div class="mobile-player" id="mobile-player">
+        <div class="mobile-player-mini" id="mobile-player-mini">
+            <div class="mini-art" id="mini-art">
+                <img src="svg/music.svg" alt="art" id="mini-art-icon">
+            </div>
+            <div class="mini-info" id="mini-info-tap">
+                <div class="mini-title" id="mini-title">Tap an artist to start</div>
+                <div class="mini-artist" id="mini-artist">—</div>
+            </div>
+            <div class="mini-controls">
+                <button class="mini-like-btn" id="mini-like-btn">♡</button>
+                <button class="mini-forward-btn" id="mini-prev-btn">
+                    <img src="svg/previous.svg" alt="prev">
+                </button>
+                <button class="mini-play-btn" id="mini-play-btn">
+                    <img src="svg/play.svg" alt="play" id="mini-play-icon">
+                </button>
+                <button class="mini-forward-btn" id="mini-next-btn">
+                    <img src="svg/forward.svg" alt="next">
+                </button>
+            </div>
+        </div>
+        <div class="mini-seekbar">
+            <div class="mini-seekbar-fill" id="mini-seekbar-fill"></div>
+        </div>
+    </div>
+
+    <!-- NOW PLAYING FULL SHEET -->
+    <div class="now-playing-sheet" id="now-playing-sheet">
+        <div class="now-playing-bg" id="now-playing-bg"></div>
+        <div class="now-playing-inner">
+            <div class="now-playing-header">
+                <div class="sheet-drag-handle"></div>
+                <button class="sheet-close-btn" id="sheet-close-btn">
+                    <img src="svg/close.svg" alt="close">
+                </button>
+                <span class="now-playing-label">Now Playing</span>
+                <div style="width:32px;"></div>
+            </div>
+            <div class="vinyl-wrap" id="vinyl-wrap">
+                <div class="vinyl" id="vinyl-disc">
+                    <img src="svg/music.svg" alt="art" id="vinyl-art">
+                    <div class="vinyl-hole"></div>
+                </div>
+            </div>
+            <div class="now-playing-info">
+                <div class="now-playing-title" id="np-title">—</div>
+                <div class="now-playing-artist" id="np-artist">—</div>
+            </div>
+            <div class="now-playing-meta-row">
+                <button class="np-like-btn" id="np-like-btn">♡ Save</button>
+                <span class="np-swipe-hint">Swipe left or right to skip</span>
+            </div>
+            <div class="now-playing-artist-shelf" id="np-artist-shelf">
+                <div class="np-shelf-header">
+                    <div>
+                        <p class="np-shelf-kicker">Artist</p>
+                        <h2 class="np-shelf-title" id="np-shelf-title">More from this artist</h2>
+                    </div>
+                    <button class="np-open-artist-btn" id="np-open-artist-btn">Open artist page</button>
+                </div>
+                <div class="np-artist-list" id="np-artist-list"></div>
+            </div>
+            <div class="lyrics-card">
+                <p class="lyrics-kicker">Vibe check</p>
+                <p class="lyrics-line" id="np-lyric-line">Tap play and let the track take over.</p>
+                <p class="lyrics-subline" id="np-lyric-subline">We can turn this into a real lyrics panel later too.</p>
+            </div>
+            <div class="now-playing-seek">
+                <input type="range" class="np-seek-slider" id="np-seek-slider" value="0" min="0" max="100">
+                <div class="np-time-row">
+                    <span id="np-current-time">0:00</span>
+                    <span id="np-total-time">0:00</span>
+                </div>
+            </div>
+            <div class="now-playing-controls">
+                <button class="np-btn" id="np-prev-btn">
+                    <img src="svg/previous.svg" alt="prev">
+                </button>
+                <button class="np-play-btn" id="np-play-btn">
+                    <img src="svg/play.svg" alt="play" id="np-play-icon">
+                </button>
+                <button class="np-btn" id="np-next-btn">
+                    <img src="svg/forward.svg" alt="next">
+                </button>
+            </div>
+            <div class="now-playing-volume">
+                <span>🔈</span>
+                <input type="range" class="np-volume-slider" id="np-volume-slider" min="0" max="1" step="0.01" value="1">
+                <span>🔊</span>
+            </div>
+        </div>
+    </div>
+    <div class="mobile-tabbar">
+        <button class="mobile-tab active" data-mobile-tab="home">
+            <img src="svg/home.svg" alt="home">
+            <span>Home</span>
+        </button>
+        <button class="mobile-tab" data-mobile-tab="search">
+            <img src="svg/search.svg" alt="search">
+            <span>Search</span>
+        </button>
+        <button class="mobile-tab" data-mobile-tab="library">
+            <img src="svg/music.svg" alt="library">
+            <span>Library</span>
+        </button>
+    </div>
+    <div class="quick-actions-sheet" id="quick-actions-sheet">
+        <div class="quick-actions-backdrop" id="quick-actions-backdrop"></div>
+        <div class="quick-actions-panel">
+            <div class="quick-actions-header">
+                <p class="mobile-hero-kicker">Quick actions</p>
+                <h3 id="qa-title">Song</h3>
+                <p id="qa-subtitle">Artist</p>
+            </div>
+            <button class="quick-action-btn" id="qa-play-btn">Play now</button>
+            <button class="quick-action-btn" id="qa-next-btn">Play next</button>
+            <button class="quick-action-btn" id="qa-artist-btn">Open artist</button>
+            <button class="quick-action-btn" id="qa-playlist-btn">Add to playlist</button>
+            <button class="quick-action-btn" id="qa-like-btn">Save track</button>
+            <button class="quick-action-btn secondary" id="qa-close-btn">Close</button>
+        </div>
+    </div>
+
     <div class="footer">
         <div class="songinfo">
             <div class="song-title"></div>
