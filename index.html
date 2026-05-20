@@ -173,7 +173,7 @@
             </div>
             <!-- SEARCH RESULTS PAGE (mobile only) -->
             <div id="search-results-page" style="display:none; padding-bottom:100px;">
-                <div class="artist-page-header" style="background: linear-gradient(to bottom, #1a1e2d 0%, #121212 100%);">
+                <div class="artist-page-header search-page-header" id="search-page-header" style="background: linear-gradient(to bottom, #1a1e2d 0%, #121212 100%);">
                     <button class="back-btn" id="search-back-btn">
                         <img src="svg/previous.svg" alt="back"> Back
                     </button>
@@ -184,6 +184,7 @@
                         <p class="search-summary-kicker">Search</p>
                         <h3 id="search-summary-heading">Find a track</h3>
                         <p id="search-summary-copy">Search by song title or artist and we’ll surface matching tracks here.</p>
+                        <div class="search-summary-chips" id="search-summary-chips"></div>
                     </div>
                 </div>
                 <div class="artist-songs-list" id="search-results-list"></div>
@@ -193,6 +194,7 @@
                     <p class="mobile-hero-kicker">Library</p>
                     <h1>Your music space</h1>
                     <p>Saved songs, custom playlists, and the tracks you keep coming back to.</p>
+                    <button class="mobile-library-create-btn" id="mobile-library-create-btn">New playlist</button>
                 </div>
                 <div class="mobile-playlist-list" id="mobile-playlist-list"></div>
                 <div class="mobile-library-list" id="mobile-library-list"></div>

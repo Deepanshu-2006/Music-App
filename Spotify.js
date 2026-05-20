@@ -176,7 +176,8 @@ function addRecentSearch(query) {
 
 function renderRecentSearchChips() {
   const containers = [
-    document.getElementById("recent-search-chips")
+    document.getElementById("recent-search-chips"),
+    document.getElementById("search-summary-chips")
   ];
 
   containers.forEach((container) => {
@@ -269,6 +270,10 @@ function setMobileTab(tabName) {
       if (title) title.textContent = "Search";
       const list = document.getElementById("search-results-list");
       if (list) list.innerHTML = "";
+      const summaryHeading = document.getElementById("search-summary-heading");
+      const summaryCopy = document.getElementById("search-summary-copy");
+      if (summaryHeading) summaryHeading.textContent = "Find a track";
+      if (summaryCopy) summaryCopy.textContent = "Search by song title or artist and we’ll surface matching tracks here.";
     }
     searchInput.focus();
   } else if (tabName === "library") {
@@ -1236,6 +1241,7 @@ async function main() {
 
   document.querySelector(".create button").addEventListener("click", createPlaylist);
   document.getElementById("create-playlist-btn").addEventListener("click", createPlaylist);
+  document.getElementById("mobile-library-create-btn").addEventListener("click", createPlaylist);
 
   if (miniPlayBtn) miniPlayBtn.addEventListener("click", togglePlayPause);
   if (miniPrevBtn) miniPrevBtn.addEventListener("click", () => { if (currentSongIndex !== -1) navigatePlaylist(-1); });

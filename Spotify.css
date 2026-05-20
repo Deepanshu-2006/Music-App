@@ -951,6 +951,13 @@ body {
     font-family: "Poppins", sans-serif;
 }
 
+.search-summary-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+}
+
 .mobile-home-shell {
     display: flex;
     flex-direction: column;
@@ -1207,7 +1214,7 @@ body {
     .right {
         width: 100vw;
         margin-left: 0;
-        padding-bottom: 110px;
+        padding-bottom: 170px;
         box-sizing: border-box;
     }
 
@@ -1853,6 +1860,19 @@ body {
     padding: 10px 35px 28px;
 }
 
+.mobile-library-create-btn {
+    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(29,185,84,0.14);
+    color: #fff;
+    border-radius: 999px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: "Poppins", sans-serif;
+    cursor: pointer;
+    margin-top: 16px;
+}
+
 .artist-highlight-strip {
     gap: 10px;
 }
@@ -1989,7 +2009,7 @@ body {
 
 @media (max-width: 768px) {
     body {
-        padding-bottom: 164px;
+        padding-bottom: 188px;
         background:
             radial-gradient(circle at top left, rgba(29,185,84,0.14), transparent 35%),
             linear-gradient(180deg, #090909 0%, #000 100%);
@@ -2042,6 +2062,12 @@ body {
         border-radius: 22px;
     }
 
+    .mobile-hero-copy {
+        font-size: 15px;
+        line-height: 1.65;
+        margin-bottom: 16px;
+    }
+
     .mobile-hero h1,
     .mobile-library-header h1 {
         margin: 0 0 14px;
@@ -2081,6 +2107,16 @@ body {
         border-bottom-right-radius: 26px;
     }
 
+    .search-page-header {
+        padding: 18px 16px 16px;
+        border-bottom-left-radius: 24px;
+        border-bottom-right-radius: 24px;
+    }
+
+    .search-page-header .back-btn {
+        display: none;
+    }
+
     .artist-page-img {
         width: 104px;
         height: 104px;
@@ -2117,7 +2153,7 @@ body {
     }
 
     .mobile-library-header {
-        padding: 18px 16px 8px;
+        padding: 24px 16px 10px;
     }
 
     .mobile-library-header p:last-child {
@@ -2412,5 +2448,9 @@ body {
 
     .search-summary-card h3 {
         font-size: 22px;
+    }
+
+    .search-summary-chips {
+        margin-top: 14px;
     }
 }
