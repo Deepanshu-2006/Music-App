@@ -1,5 +1,9 @@
 {
   "appId": "com.deepanshu.spotify",
-  "appName": "Spotify",
-  "webDir": "www"
+  "appName": "Music App",
+  "webDir": "www",
+  "server": {
+    "url": "https://music-app-eight-blond.vercel.app",
+    "cleartext": true
+  }
 }
