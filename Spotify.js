@@ -883,8 +883,18 @@ async function main() {
   });
   // Save when page is being unloaded on mobile
   window.addEventListener("pagehide", saveState);
-  // Auto-save every 10 seconds as a safety net
-  setInterval(saveState, 10000);
+  // Save audio position every 3 seconds while playing
+  setInterval(saveState, 3000);
+  // Also save whenever audio time updates (so position is always current)
+  audio.addEventListener("timeupdate", () => {
+    const now = Math.floor(audio.currentTime);
+    if (now % 5 === 0 && now !== lastTimeUpdate) {
+      lastTimeUpdate = now;
+      saveState();
+    }
+  });
+  // Save immediately so fresh state is persisted right away
+  saveState();
 
   let songUL = document.querySelector(".songsList ul");
   if (!songUL) {
