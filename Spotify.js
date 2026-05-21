@@ -21,6 +21,30 @@ let totalSecondsPlayed = 0;
 let artistPlayCounts = {};
 let lastTimeUpdate = 0;
 let currentView = "home";
+
+// ── PERSISTENT STATE SAVE (works on mobile) ──
+function saveState() {
+  try {
+    const state = {
+      currentSongIndex,
+      currentTime: audio ? audio.currentTime : 0,
+      likedSongs: Array.from(likedSongs),
+      playlists,
+      recentSearches,
+      currentPlaylist,
+      currentPlaylistPos,
+      lastPlayedSongs,
+      currentView,
+      currentArtistName,
+      totalSecondsPlayed,
+      artistPlayCounts
+    };
+    localStorage.setItem("spotifyState", JSON.stringify(state));
+  } catch(e) {
+    console.warn("Could not save state:", e);
+  }
+}
+
 const fallbackSongs = [
   "songs/52 Bars - Karan Aujla.mp3",
   "songs/Admirin' You - Karan Aujla.mp3",
@@ -136,6 +160,7 @@ function toggleLikeSong(index) {
     likedSongs.add(index);
   }
   updateLikeUI();
+  saveState();
   return likedSongs.has(index);
 }
 
@@ -515,6 +540,7 @@ function addSongToPlaylist(songIndex, playlistId) {
   if (!playlist || songIndex < 0) return;
   if (!playlist.songIndices.includes(songIndex)) {
     playlist.songIndices.push(songIndex);
+    saveState();
   }
   renderPlaylists();
   buildMobileLibrary();
@@ -652,6 +678,7 @@ function playSong(index, autoPlay = true, startOffset = 0) {
     buildMobileQuickGrid();
   }
   audio.src = songs[currentSongIndex];
+  saveState();
   
   if (startOffset > 0) {
     audio.addEventListener('loadedmetadata', function onLoaded() {
@@ -848,24 +875,16 @@ async function main() {
 
   updateVibeProfileUI();
 
-  window.addEventListener("beforeunload", () => {
-    const state = {
-      currentSongIndex,
-      currentTime: audio.currentTime,
-      likedSongs: Array.from(likedSongs),
-      playlists,
-      recentSearches,
-      currentPlaylist,
-      currentPlaylistPos,
-      lastPlayedSongs,
-      currentView,
-      currentArtistName,
-      isNowPlayingSheetOpen: document.getElementById("now-playing-sheet").classList.contains("open"),
-      totalSecondsPlayed,
-      artistPlayCounts
-    };
-    localStorage.setItem("spotifyState", JSON.stringify(state));
+  // Save on tab close/switch (works on desktop)
+  window.addEventListener("beforeunload", saveState);
+  // Save when app goes to background (works on mobile Chrome)
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") saveState();
   });
+  // Save when page is being unloaded on mobile
+  window.addEventListener("pagehide", saveState);
+  // Auto-save every 10 seconds as a safety net
+  setInterval(saveState, 10000);
 
   let songUL = document.querySelector(".songsList ul");
   if (!songUL) {
