@@ -5,7 +5,7 @@ let songs = [];
 let audio = new Audio();
 let activeMobileTab = "home";
 let currentArtistName = "";
-let recentSearches = ["Diljit", "Karan", "Masoom"];
+let recentSearches = [];
 let likedSongs = new Set();
 let lastPlayedSongs = [];
 let quickActionSongIndex = -1;
@@ -289,6 +289,7 @@ function renderRecentSearchChips() {
       clearBtn.addEventListener("click", () => {
         recentSearches = [];
         renderRecentSearchChips();
+        saveState();
       });
       container.appendChild(clearBtn);
     }
@@ -523,6 +524,7 @@ function createPlaylist(onSuccess = null) {
     };
     playlists.push(newPlaylist);
     renderPlaylists();
+    saveState();
     
     if (onSuccess && typeof onSuccess === "function") {
       onSuccess(newId);
