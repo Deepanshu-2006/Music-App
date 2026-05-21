@@ -7,6 +7,7 @@ let activeMobileTab = "home";
 let currentArtistName = "";
 let recentSearches = ["Diljit", "Karan", "Masoom"];
 let likedSongs = new Set();
+let lastPlayedSongs = [];
 let quickActionSongIndex = -1;
 let quickActionTouchTimer = null;
 let nowPlayingTouchStart = null;
@@ -16,6 +17,10 @@ let playlists = [
   { id: "pl-liked", name: "Saved Favorites", songIndices: [] }
 ];
 let activePlaylistId = "";
+let totalSecondsPlayed = 0;
+let artistPlayCounts = {};
+let lastTimeUpdate = 0;
+let currentView = "home";
 const fallbackSongs = [
   "songs/52 Bars - Karan Aujla.mp3",
   "songs/Admirin' You - Karan Aujla.mp3",
@@ -134,6 +139,56 @@ function toggleLikeSong(index) {
   return likedSongs.has(index);
 }
 
+function updateVibeProfileUI() {
+  const profileDiv = document.querySelector(".mobile-vibe-profile");
+  if (!profileDiv) return;
+  const hours = Math.floor(totalSecondsPlayed / 3600);
+  const minutes = Math.floor(totalSecondsPlayed / 60);
+  
+  const valEls = profileDiv.querySelectorAll(".stat-value");
+  const labelEls = profileDiv.querySelectorAll(".stat-label");
+  if (valEls.length >= 2) {
+    if (hours >= 1) {
+      valEls[0].textContent = hours;
+      labelEls[0].textContent = "Hours";
+    } else {
+      valEls[0].textContent = minutes;
+      labelEls[0].textContent = "Mins";
+    }
+    
+    let percentile = "Top 10%";
+    if (totalSecondsPlayed > 36000) percentile = "Top 1%";
+    else if (totalSecondsPlayed > 18000) percentile = "Top 2%";
+    else if (totalSecondsPlayed > 3600) percentile = "Top 5%";
+    valEls[1].textContent = percentile;
+  }
+  
+  let topArtist = "";
+  let maxPlay = 0;
+  for (const [artist, count] of Object.entries(artistPlayCounts)) {
+    if (count > maxPlay) {
+      maxPlay = count;
+      topArtist = artist.toLowerCase();
+    }
+  }
+  
+  let genre = "Pop";
+  if (topArtist) {
+    if (topArtist.includes("diljit") || topArtist.includes("karan aujla") || topArtist.includes("babbu maan") || topArtist.includes("honey singh") || topArtist.includes("harrdy")) {
+      genre = "Punjabi Pop";
+    } else if (topArtist.includes("masoom sharma") || topArtist.includes("gulzaar")) {
+      genre = "Haryanvi Pop";
+    } else if (topArtist.includes("sidhu") || topArtist.includes("ap dhillon")) {
+      genre = "Punjabi Hip-Hop";
+    } else {
+      genre = "Desi Pop";
+    }
+  }
+  
+  const genreEl = profileDiv.querySelector(".vibe-genre strong");
+  if (genreEl) genreEl.textContent = genre;
+}
+
 function updateLikeUI() {
   const miniLikeBtn = document.getElementById("mini-like-btn");
   const npLikeBtn = document.getElementById("np-like-btn");
@@ -180,7 +235,7 @@ function renderRecentSearchChips() {
     document.getElementById("search-summary-chips")
   ];
 
-  containers.forEach((container) => {
+    containers.forEach((container) => {
     if (!container) return;
     container.innerHTML = "";
     recentSearches.forEach((term) => {
@@ -189,8 +244,7 @@ function renderRecentSearchChips() {
       button.type = "button";
       button.textContent = term;
       button.addEventListener("click", () => {
-        const searchInput = document.querySelector(".search input");
-        searchInput.value = term;
+        window._virtualSearchQuery = term;
         showSearchPage(term);
         if (window.innerWidth <= 768) {
           setMobileTab("search");
@@ -198,6 +252,21 @@ function renderRecentSearchChips() {
       });
       container.appendChild(button);
     });
+
+    if (recentSearches.length > 0) {
+      const clearBtn = document.createElement("button");
+      clearBtn.className = "search-chip clear-searches-btn";
+      clearBtn.type = "button";
+      clearBtn.textContent = "Clear All";
+      clearBtn.style.background = "#e91429";
+      clearBtn.style.color = "#fff";
+      clearBtn.style.border = "none";
+      clearBtn.addEventListener("click", () => {
+        recentSearches = [];
+        renderRecentSearchChips();
+      });
+      container.appendChild(clearBtn);
+    }
   });
 }
 
@@ -249,6 +318,7 @@ function setView(view) {
   if (artistView) artistView.style.display = view === "artist" ? "block" : "none";
   if (searchView) searchView.style.display = view === "search" ? "block" : "none";
   if (libraryView) libraryView.style.display = view === "library" ? "block" : "none";
+  currentView = view;
 }
 
 function setMobileTab(tabName) {
@@ -260,8 +330,7 @@ function setMobileTab(tabName) {
   if (tabName === "home") {
     setView("home");
   } else if (tabName === "search") {
-    const searchInput = document.querySelector(".search input");
-    const query = searchInput.value.trim();
+    const query = (window._virtualSearchQuery || "").trim();
     if (query) {
       showSearchPage(query);
     } else {
@@ -275,7 +344,6 @@ function setMobileTab(tabName) {
       if (summaryHeading) summaryHeading.textContent = "Find a track";
       if (summaryCopy) summaryCopy.textContent = "Search by song title or artist and we’ll surface matching tracks here.";
     }
-    searchInput.focus();
   } else if (tabName === "library") {
     buildMobileLibrary();
     setView("library");
@@ -287,30 +355,44 @@ function buildMobileQuickGrid() {
   if (!grid) return;
   grid.innerHTML = "";
 
-  Object.keys(artistDetails).forEach((artistName) => {
+  const validLastPlayed = lastPlayedSongs.filter(i => i >= 0 && i < songs.length);
+  const songsToRender = validLastPlayed.length > 0 
+    ? validLastPlayed 
+    : [0, 1, 2, 3, 4].filter(i => i < songs.length);
+
+  songsToRender.forEach((songIndex) => {
     const card = document.createElement("button");
     card.className = "mobile-quick-card";
     card.type = "button";
-    const artist = getArtistDetails(artistName);
-    const firstSongIndex = getArtistSongIndices(artistName)[0];
-    const firstSong = firstSongIndex !== undefined ? getSongMeta(firstSongIndex).title : "Open artist";
+    
+    const meta = getSongMeta(songIndex);
+    const artist = getArtistDetails(meta.artist);
+    const imgUrl = artist && artist.image && artist.image !== "svg/music.svg" ? artist.image : "svg/music.svg";
+    
     card.innerHTML = `
-      <img src="${artist.image}" alt="${artistName}">
-      <span>${firstSong}</span>
-      <small>${artistName}</small>
+      <img src="${imgUrl}" alt="${meta.artist}">
+      <span>${meta.title}</span>
+      <small>${meta.artist}</small>
     `;
-    card.addEventListener("click", () => openArtistPage(artistName));
+    card.addEventListener("click", () => playSong(songIndex));
     grid.appendChild(card);
   });
 }
 
-function buildMobileLibrary() {
+function buildMobileLibrary(query = "") {
   const libraryList = document.getElementById("mobile-library-list");
   if (!libraryList) return;
   libraryList.innerHTML = "";
 
-  songs.slice(0, 10).forEach((song, index) => {
+  const q = query.toLowerCase().trim();
+
+  songs.forEach((song, index) => {
     const meta = getSongMeta(index);
+    if (q) {
+        if (!meta.title.toLowerCase().includes(q) && !meta.artist.toLowerCase().includes(q)) {
+            return;
+        }
+    }
     const row = document.createElement("button");
     row.type = "button";
     row.className = "mobile-library-row";
@@ -365,18 +447,67 @@ function renderPlaylists() {
   });
 }
 
-function createPlaylist() {
-  const name = window.prompt("Name your playlist");
-  if (!name || !name.trim()) return;
-  const trimmed = name.trim();
-  const newPlaylist = {
-    id: `pl-${Date.now()}`,
-    name: trimmed,
-    songIndices: currentSongIndex !== -1 ? [currentSongIndex] : []
+function showModal(title, contentHTML, onConfirm, onCancel, hideConfirmBtn = false) {
+  const overlay = document.getElementById("custom-modal-overlay");
+  if (!overlay) return;
+  document.getElementById("custom-modal-title").textContent = title;
+  document.getElementById("custom-modal-body").innerHTML = contentHTML;
+  overlay.style.display = "flex";
+
+  const confirmBtn = document.getElementById("custom-modal-confirm");
+  const cancelBtn = document.getElementById("custom-modal-cancel");
+
+  confirmBtn.style.display = hideConfirmBtn ? "none" : "block";
+
+  const close = () => {
+    overlay.style.display = "none";
+    confirmBtn.onclick = null;
+    cancelBtn.onclick = null;
   };
-  playlists.push(newPlaylist);
-  renderPlaylists();
-  buildMobileLibrary();
+
+  cancelBtn.onclick = () => {
+    close();
+    if (onCancel) onCancel();
+  };
+
+  confirmBtn.onclick = () => {
+    if (onConfirm) {
+      const res = onConfirm();
+      if (res !== false) close();
+    } else {
+      close();
+    }
+  };
+  
+  return close;
+}
+
+function createPlaylist(onSuccess = null) {
+  const inputHTML = `<input type="text" id="playlist-name-input" class="custom-modal-input" placeholder="My Playlist #1" autocomplete="off">`;
+  showModal("Name your playlist", inputHTML, () => {
+    const inputEl = document.getElementById("playlist-name-input");
+    const name = inputEl ? inputEl.value : "";
+    if (!name || !name.trim()) return false;
+    
+    const trimmed = name.trim();
+    const newId = `pl-${Date.now()}`;
+    const newPlaylist = {
+      id: newId,
+      name: trimmed,
+      songIndices: currentSongIndex !== -1 ? [currentSongIndex] : []
+    };
+    playlists.push(newPlaylist);
+    renderPlaylists();
+    
+    if (onSuccess && typeof onSuccess === "function") {
+      onSuccess(newId);
+    }
+  });
+  
+  setTimeout(() => {
+    const inputEl = document.getElementById("playlist-name-input");
+    if (inputEl) inputEl.focus();
+  }, 100);
 }
 
 function addSongToPlaylist(songIndex, playlistId) {
@@ -393,24 +524,26 @@ function addSongToPlaylistFlow(songIndex) {
   if (songIndex < 0) return;
   const customPlaylists = playlists.filter((playlist) => playlist.id !== "pl-liked");
   if (customPlaylists.length === 0) {
-    createPlaylist();
-    const latest = playlists[playlists.length - 1];
-    if (latest) addSongToPlaylist(songIndex, latest.id);
+    createPlaylist((newId) => addSongToPlaylist(songIndex, newId));
     return;
   }
 
-  const playlistNames = customPlaylists.map((playlist, idx) => `${idx + 1}. ${playlist.name}`).join("\n");
-  const selected = window.prompt(`Add to which playlist?\n${playlistNames}`);
-  if (!selected) return;
+  let html = `<div class="modal-playlist-list-scroll">`;
+  customPlaylists.forEach(pl => {
+    html += `<button class="modal-playlist-item" data-id="${pl.id}">${pl.name}</button>`;
+  });
+  html += `</div>`;
 
-  const numericChoice = Number(selected);
-  const chosenPlaylist = Number.isInteger(numericChoice) && numericChoice > 0
-    ? customPlaylists[numericChoice - 1]
-    : customPlaylists.find((playlist) => playlist.name.toLowerCase() === selected.trim().toLowerCase());
-
-  if (chosenPlaylist) {
-    addSongToPlaylist(songIndex, chosenPlaylist.id);
-  }
+  const close = showModal("Add to playlist", html, null, null, true);
+  
+  const buttons = document.querySelectorAll(".modal-playlist-item");
+  buttons.forEach(btn => {
+    btn.onclick = (e) => {
+      const plId = e.target.getAttribute("data-id");
+      addSongToPlaylist(songIndex, plId);
+      close();
+    };
+  });
 }
 
 function openPlaylistView(playlistId) {
@@ -512,11 +645,39 @@ function formatTime(seconds) {
 }
 
 // ── PLAY SONG ──
-function playSong(index) {
+function playSong(index, autoPlay = true, startOffset = 0) {
   currentSongIndex = index;
+  if (index >= 0 && index < songs.length) {
+    lastPlayedSongs = [index, ...lastPlayedSongs.filter(i => i !== index)].slice(0, 5);
+    buildMobileQuickGrid();
+  }
   audio.src = songs[currentSongIndex];
-  audio.play();
-  document.querySelector(".play-btn").src = "svg/pause.svg";
+  
+  if (startOffset > 0) {
+    audio.addEventListener('loadedmetadata', function onLoaded() {
+      audio.currentTime = startOffset;
+      audio.removeEventListener('loadedmetadata', onLoaded);
+    });
+  }
+
+  if (autoPlay) {
+    let playPromise = audio.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(() => {
+        document.querySelector(".play-btn").src = "svg/play.svg";
+        if (document.getElementById("mini-play-icon")) document.getElementById("mini-play-icon").src = "svg/play.svg";
+        const vibeBars = document.getElementById("vibe-bars");
+        if (vibeBars) vibeBars.classList.add("paused");
+      });
+    }
+    document.querySelector(".play-btn").src = "svg/pause.svg";
+    const vibeBars = document.getElementById("vibe-bars");
+    if (vibeBars) vibeBars.classList.remove("paused");
+  } else {
+    document.querySelector(".play-btn").src = "svg/play.svg";
+    const vibeBars = document.getElementById("vibe-bars");
+    if (vibeBars) vibeBars.classList.add("paused");
+  }
 
   let { title, artist } = getSongMeta(index);
 
@@ -574,8 +735,8 @@ function playSong(index) {
   let sidebarTexts = document.querySelectorAll(".play-text");
   sidebarBtns.forEach(btn => btn.src = "svg/play.svg");
   sidebarTexts.forEach(span => span.textContent = "Play Now");
-  if (sidebarBtns[index]) sidebarBtns[index].src = "svg/pause.svg";
-  if (sidebarTexts[index]) sidebarTexts[index].textContent = "Playing Now";
+  if (sidebarBtns[index]) sidebarBtns[index].src = autoPlay ? "svg/pause.svg" : "svg/play.svg";
+  if (sidebarTexts[index]) sidebarTexts[index].textContent = autoPlay ? "Playing Now" : "Play Now";
 
   document.querySelectorAll(".songsList li").forEach(li => li.classList.remove("active-song"));
   let sidebarLis = document.querySelectorAll(".songsList li");
@@ -604,7 +765,7 @@ function playSong(index) {
     miniArtist.style.animation = "slideUpFade 0.4s ease 0.12s forwards";
     miniArtist.style.opacity = "1";
   }
-  if (miniPlayIcon) miniPlayIcon.src = "svg/pause.svg";
+  if (miniPlayIcon) miniPlayIcon.src = autoPlay ? "svg/pause.svg" : "svg/play.svg";
   if (miniArt) {
     miniArt.innerHTML = `<img src="${artistImage}" alt="${artist}">`;
     miniArt.style.background = artistTheme;
@@ -618,6 +779,7 @@ function playSong(index) {
   if (mobilePlayer) {
     mobilePlayer.style.background = `${artistTheme}`;
   }
+  
   currentArtistName = artist;
   updateLikeUI();
 
@@ -630,8 +792,80 @@ function playSong(index) {
 // ── MAIN ──
 async function main() {
 
+  function updateGreeting() {
+    const greetingEl = document.getElementById("nav-greeting-text");
+    const homeGreetingEl = document.getElementById("home-greeting-text");
+    
+    const hour = new Date().getHours();
+    let greeting = "Good evening";
+    if (hour < 12) greeting = "Good morning";
+    else if (hour < 17) greeting = "Good afternoon";
+    
+    if (greetingEl) greetingEl.textContent = greeting;
+    if (homeGreetingEl) homeGreetingEl.textContent = greeting;
+  }
+  updateGreeting();
+
+  audio.addEventListener("play", () => {
+    const navEq = document.getElementById("nav-equalizer");
+    if (navEq) navEq.style.opacity = "1";
+  });
+  audio.addEventListener("pause", () => {
+    const navEq = document.getElementById("nav-equalizer");
+    if (navEq) navEq.style.opacity = "0";
+  });
+
   songs = await getsongs();
   console.log(songs);
+
+  const savedState = localStorage.getItem("spotifyState");
+  let startCurrentTime = 0;
+  let startSongIndex = -1;
+  let startView = "home";
+  let startArtistName = "";
+  let startNowPlayingOpen = false;
+
+  if (savedState) {
+    try {
+      const state = JSON.parse(savedState);
+      if (state.currentSongIndex !== undefined) startSongIndex = state.currentSongIndex;
+      if (state.likedSongs !== undefined) likedSongs = new Set(state.likedSongs);
+      if (state.playlists !== undefined) playlists = state.playlists;
+      if (state.recentSearches !== undefined) recentSearches = state.recentSearches;
+      if (state.currentPlaylist !== undefined) currentPlaylist = state.currentPlaylist;
+      if (state.currentPlaylistPos !== undefined) currentPlaylistPos = state.currentPlaylistPos;
+      if (state.currentTime !== undefined) startCurrentTime = state.currentTime;
+      if (state.lastPlayedSongs !== undefined) lastPlayedSongs = state.lastPlayedSongs;
+      if (state.currentView !== undefined) startView = state.currentView;
+      if (state.currentArtistName !== undefined) startArtistName = state.currentArtistName;
+      if (state.isNowPlayingSheetOpen !== undefined) startNowPlayingOpen = state.isNowPlayingSheetOpen;
+      if (state.totalSecondsPlayed !== undefined) totalSecondsPlayed = state.totalSecondsPlayed;
+      if (state.artistPlayCounts !== undefined) artistPlayCounts = state.artistPlayCounts;
+    } catch (e) {
+      console.error("Failed to parse saved state", e);
+    }
+  }
+
+  updateVibeProfileUI();
+
+  window.addEventListener("beforeunload", () => {
+    const state = {
+      currentSongIndex,
+      currentTime: audio.currentTime,
+      likedSongs: Array.from(likedSongs),
+      playlists,
+      recentSearches,
+      currentPlaylist,
+      currentPlaylistPos,
+      lastPlayedSongs,
+      currentView,
+      currentArtistName,
+      isNowPlayingSheetOpen: document.getElementById("now-playing-sheet").classList.contains("open"),
+      totalSecondsPlayed,
+      artistPlayCounts
+    };
+    localStorage.setItem("spotifyState", JSON.stringify(state));
+  });
 
   let songUL = document.querySelector(".songsList ul");
   if (!songUL) {
@@ -715,8 +949,6 @@ async function main() {
       return;
     }
 
-    addRecentSearch(query);
-
     let matched = songs
       .map((song, i) => ({ song, i }))
       .filter(({ song }) =>
@@ -764,6 +996,9 @@ async function main() {
       `;
 
       row.addEventListener("click", () => {
+        if (window._virtualSearchQuery && window._virtualSearchQuery.trim()) {
+          addRecentSearch(window._virtualSearchQuery.trim());
+        }
         if (currentSongIndex === i) {
           if (audio.paused) {
             audio.play();
@@ -791,64 +1026,49 @@ async function main() {
     });
   };
 
-  document.querySelector(".search input").addEventListener("input", (e) => {
-    let query = e.target.value.toLowerCase();
-
-    if (isMobile()) {
-      // Mobile: show results in right panel
-      showSearchPage(query);
-    } else {
-      // Desktop: filter sidebar as before
-      let allLi = document.querySelectorAll(".songsList ul li");
-      let anyVisible = false;
-
-      allLi.forEach((li) => {
-        let text = li.textContent.toLowerCase();
-        if (text.includes(query)) {
-          li.style.display = "flex";
-          anyVisible = true;
-        } else {
-          li.style.display = "none";
-        }
+  // Setup search inputs
+  document.querySelectorAll(".main-search-input").forEach(input => {
+    input.addEventListener("input", (e) => {
+      const query = e.target.value;
+      window._virtualSearchQuery = query;
+      
+      // sync the other inputs
+      document.querySelectorAll(".main-search-input").forEach(other => {
+        if (other !== input) other.value = query;
       });
 
-      let noResult = document.querySelector(".no-result");
-      if (!noResult) {
-        noResult = document.createElement("p");
-        noResult.classList.add("no-result");
-        noResult.style.cssText = "color:#b3b3b3; font-size:13px; padding:12px 16px; font-family:Poppins,sans-serif;";
-        document.querySelector(".songsList ul").after(noResult);
-      }
-      noResult.textContent = anyVisible ? "" : "No songs found 😕";
-      noResult.style.display = anyVisible ? "none" : "block";
-    }
-  });
+      showSearchPage(query);
+    });
 
-  // Clear search → go back to home
-  document.querySelector(".search input").addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      e.target.value = "";
-      if (isMobile()) {
-        setMobileTab("home");
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        const query = e.target.value.trim();
+        if (query) {
+          addRecentSearch(query);
+          input.blur();
+        }
       }
-    }
+    });
+
+    input.addEventListener("focus", () => {
+      if (!isMobile()) {
+        const query = input.value;
+        if (query.trim() || currentView !== "search") {
+          window._virtualSearchQuery = query;
+          showSearchPage(query);
+        }
+      } else {
+        setMobileTab("search");
+      }
+    });
   });
 
   // Back from search results
   document.getElementById("search-back-btn").addEventListener("click", () => {
-    document.querySelector(".search input").value = "";
+    window._virtualSearchQuery = "";
     setMobileTab("home");
     document.querySelector(".right").scrollTo({ top: 0, behavior: "smooth" });
   });
-
-
-
-  document.querySelector(".home button").addEventListener("click", () => {
-    if (isMobile()) {
-      setMobileTab("home");
-    }
-    document.querySelector(".right").scrollTo({ top: 0, behavior: "smooth" });
-});
 
   // ── ARTIST PAGE ──
   const artistImages = {
@@ -1013,7 +1233,8 @@ async function main() {
       document.getElementById("np-play-icon") && (document.getElementById("np-play-icon").src = "svg/pause.svg");
       const miniArt = document.getElementById("mini-art");
       if (miniArt && currentArtistName) miniArt.innerHTML = `<img src="${getArtistDetails(currentArtistName).image}" alt="${currentArtistName}">`;
-      document.getElementById("vinyl-disc") && document.getElementById("vinyl-disc").classList.add("spinning");
+      const vibeBars = document.getElementById("vibe-bars");
+      if (vibeBars) vibeBars.classList.remove("paused");
     } else {
       audio.pause();
       playButton.src = "svg/play.svg";
@@ -1021,7 +1242,8 @@ async function main() {
       document.getElementById("np-play-icon") && (document.getElementById("np-play-icon").src = "svg/play.svg");
       const miniArt = document.getElementById("mini-art");
       if (miniArt && currentArtistName) miniArt.innerHTML = `<img src="${getArtistDetails(currentArtistName).image}" alt="${currentArtistName}">`;
-      document.getElementById("vinyl-disc") && document.getElementById("vinyl-disc").classList.remove("spinning");
+      const vibeBars = document.getElementById("vibe-bars");
+      if (vibeBars) vibeBars.classList.add("paused");
     }
   }
 
@@ -1033,37 +1255,86 @@ async function main() {
   audio.addEventListener("ended", () => navigatePlaylist(1));
 
   // ── SEEKBAR & TIME UPDATE ──
+  let isDraggingSeek = false;
+  const seekSliders = [
+    document.querySelector(".seek-slider"),
+    document.getElementById("np-seek-slider"),
+    document.getElementById("mini-seek-slider")
+  ];
+
+  seekSliders.forEach(slider => {
+    if (!slider) return;
+    
+    const updateSliderBg = (val) => {
+      slider.style.background = `linear-gradient(to right, #1db954 ${val}%, rgba(255,255,255,0.15) ${val}%)`;
+    };
+
+    slider.addEventListener("input", (e) => {
+      isDraggingSeek = true;
+      const val = Number(e.target.value);
+      updateSliderBg(val);
+      if (!isNaN(audio.duration)) audio.currentTime = (val / 100) * audio.duration;
+    });
+    slider.addEventListener("change", (e) => {
+      isDraggingSeek = false;
+      const val = Number(e.target.value);
+      updateSliderBg(val);
+      if (!isNaN(audio.duration)) audio.currentTime = (val / 100) * audio.duration;
+    });
+  });
+
   audio.addEventListener("timeupdate", () => {
     let current = audio.currentTime;
+    
+    // Track stats
+    if (current > 0 && lastTimeUpdate >= 0) {
+      const delta = current - lastTimeUpdate;
+      if (delta > 0 && delta < 2) { // filter out seeks
+        totalSecondsPlayed += delta;
+        if (currentSongIndex >= 0) {
+          const meta = getSongMeta(currentSongIndex);
+          if (meta && meta.artist) {
+            artistPlayCounts[meta.artist] = (artistPlayCounts[meta.artist] || 0) + delta;
+          }
+        }
+        // Update UI every ~5 seconds to not be too heavy
+        if (Math.floor(totalSecondsPlayed) % 5 === 0) {
+          updateVibeProfileUI();
+        }
+      }
+    }
+    lastTimeUpdate = current;
+
     let total = audio.duration;
     if (!isNaN(total)) {
-      // Desktop seekbar
-      const seekSlider = document.querySelector(".seek-slider");
-      if (seekSlider) {
-        document.querySelector(".current-time").textContent = formatTime(current);
-        document.querySelector(".total-time").textContent = formatTime(total);
-        seekSlider.value = (current / total) * 100;
-      }
-      // Mini seekbar fill
-      const fill = document.getElementById("mini-seekbar-fill");
-      if (fill) fill.style.width = ((current / total) * 100) + "%";
-      // Now playing seekbar
-      const npSeek = document.getElementById("np-seek-slider");
-      if (npSeek) npSeek.value = (current / total) * 100;
+      document.querySelector(".current-time").textContent = formatTime(current);
+      document.querySelector(".total-time").textContent = formatTime(total);
+      
       const npCur = document.getElementById("np-current-time");
       const npTot = document.getElementById("np-total-time");
       if (npCur) npCur.textContent = formatTime(current);
       if (npTot) npTot.textContent = formatTime(total);
+
+      if (!isDraggingSeek) {
+        let percent = (current / total) * 100;
+        seekSliders.forEach(slider => {
+          if (slider) {
+            slider.value = percent;
+            slider.style.background = `linear-gradient(to right, #1db954 ${percent}%, rgba(255,255,255,0.15) ${percent}%)`;
+          }
+        });
+      }
     }
   });
 
-  document.querySelector(".seek-slider").addEventListener("input", (e) => {
-    if (!isNaN(audio.duration)) audio.currentTime = (e.target.value / 100) * audio.duration;
-  });
-
-  document.querySelector(".volume-slider").addEventListener("input", (e) => {
-    audio.volume = e.target.value;
-  });
+  const volumeSlider = document.querySelector(".volume-slider");
+  if (volumeSlider) {
+    volumeSlider.addEventListener("input", (e) => {
+      audio.volume = e.target.value;
+      const val = e.target.value * 100;
+      volumeSlider.style.background = `linear-gradient(to right, #1db954 ${val}%, rgba(255,255,255,0.15) ${val}%)`;
+    });
+  }
 
   // Responsive Sidebar Toggle
   document.querySelector(".hamburger").addEventListener("click", () => {
@@ -1131,8 +1402,8 @@ async function main() {
     if (npBg) {
       npBg.style.background = artistBgColors[artist.toLowerCase()] || theme;
     }
-    if (npPlayIcon) npPlayIcon.src = "svg/pause.svg";
-    if (vinylDisc) vinylDisc.classList.add("spinning");
+    if (npPlayIcon) npPlayIcon.src = audio.paused ? "svg/play.svg" : "svg/pause.svg";
+    if (vinylDisc) vinylDisc.classList.toggle("spinning", !audio.paused);
     if (lyricLine) lyricLine.textContent = lyricCopy.line;
     if (lyricSubline) lyricSubline.textContent = lyricCopy.subline;
 
@@ -1208,9 +1479,7 @@ async function main() {
     if (currentSongIndex !== -1) navigatePlaylist(1);
   });
 
-  document.getElementById("np-seek-slider").addEventListener("input", (e) => {
-    if (!isNaN(audio.duration)) audio.currentTime = (e.target.value / 100) * audio.duration;
-  });
+
 
   document.getElementById("np-volume-slider").addEventListener("input", (e) => {
     audio.volume = e.target.value;
@@ -1238,6 +1507,13 @@ async function main() {
   renderRecentSearchChips();
   renderPlaylists();
   setMobileTab("home");
+
+  const mobileSearchInput = document.getElementById("mobile-library-search");
+  if (mobileSearchInput) {
+    mobileSearchInput.addEventListener("input", (e) => {
+      buildMobileLibrary(e.target.value);
+    });
+  }
 
   document.querySelector(".create button").addEventListener("click", createPlaylist);
   document.getElementById("create-playlist-btn").addEventListener("click", createPlaylist);
@@ -1300,6 +1576,8 @@ async function main() {
   }, { passive: true });
   nowPlayingSheet.addEventListener("touchend", (e) => {
     if (!nowPlayingTouchStart) return;
+    if (e.target.tagName.toLowerCase() === 'input') return; // Ignore swipes on range inputs
+    
     const touch = e.changedTouches[0];
     const dx = touch.clientX - nowPlayingTouchStart.x;
     const dy = touch.clientY - nowPlayingTouchStart.y;
@@ -1311,6 +1589,20 @@ async function main() {
     }
     nowPlayingTouchStart = null;
   }, { passive: true });
+
+  if (startSongIndex !== -1 && startSongIndex < songs.length) {
+    playSong(startSongIndex, true, startCurrentTime);
+  }
+
+  // Restore UI state
+  if (startView === "home") setMobileTab("home");
+  else if (startView === "search") setMobileTab("search");
+  else if (startView === "library") setMobileTab("library");
+  else if (startView === "artist" && startArtistName) showArtistPage(startArtistName);
+
+  if (startNowPlayingOpen) {
+    openNowPlayingSheet();
+  }
 }
 
 

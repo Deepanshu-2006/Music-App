@@ -57,6 +57,9 @@ body {
     flex: 1;
     max-width: 400px;
     margin: 0 12px;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
 }
 
 .search input {
@@ -78,6 +81,10 @@ body {
 .search:hover {
     border: 1px solid #595656e8;
     background-color: #353333e8;
+}
+
+.mobile-search {
+    display: none !important;
 }
 
 .browse img {
@@ -618,12 +625,14 @@ body {
     grid-template-columns: 1fr 2fr 1fr;
     align-items: center;
     position: fixed;
-    bottom: 0;
+    bottom: 10px; /* Added margin from bottom */
     z-index: 1000;
-    width: 100%;
+    width: calc(100% - 20px); /* Adjust width for margin */
+    margin: 0 10px;
     height: 80px;
     box-sizing: border-box;
-    border-top: 1px solid #2a2a2a;
+    border: 1px solid #2a2a2a;
+    border-radius: 12px;
     cursor: pointer;
 }
 
@@ -725,8 +734,26 @@ body {
 .seek-slider {
     flex: 1;
     cursor: pointer;
-    accent-color: #1db954;
+    -webkit-appearance: none;
+    background: rgba(255,255,255,0.15);
     height: 4px;
+    border-radius: 2px;
+    outline: none;
+}
+
+.seek-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #fff;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.controls:hover .seek-slider::-webkit-slider-thumb {
+    opacity: 1;
 }
 
 /* ── VOLUME ── */
@@ -740,8 +767,26 @@ body {
 .volume-slider {
     width: 90px;
     cursor: pointer;
-    accent-color: #1db954;
+    -webkit-appearance: none;
+    background: rgba(255, 255, 255, 0.15);
     height: 4px;
+    border-radius: 2px;
+    outline: none;
+}
+
+.volume-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #fff;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.volume:hover .volume-slider::-webkit-slider-thumb {
+    opacity: 1;
 }
 
 /* ── ARTIST PAGE ── */
@@ -1219,7 +1264,28 @@ body {
     }
 
     .close {
-        display: block;
+        display: flex !important;
+        position: sticky !important;
+        top: 16px !important;
+        margin-left: auto !important;
+        margin-right: 16px !important;
+        margin-bottom: -40px !important; /* To avoid pushing content down */
+        width: 34px !important;
+        height: 34px !important;
+        z-index: 9999 !important;
+        background: rgba(255, 255, 255, 0.15) !important;
+        padding: 8px !important;
+        border-radius: 50% !important;
+        align-items: center !important;
+        justify-content: center !important;
+        box-sizing: border-box !important;
+    }
+
+    .close img {
+        width: 18px !important;
+        height: 18px !important;
+        filter: invert(1) !important;
+        display: block !important;
     }
 
     /* Hide desktop footer on mobile */
@@ -1345,17 +1411,41 @@ body {
     }
 
     /* Mini seekbar at bottom of mini bar */
-    .mini-seekbar {
+    .mini-seek-slider {
+        width: calc(100% - 28px);
+        accent-color: #1db954;
         height: 2px;
-        background: rgba(255,255,255,0.12);
-        position: relative;
+        cursor: pointer;
+        -webkit-appearance: none;
+        background: rgba(255,255,255,0.15);
+        border-radius: 2px;
+        outline: none;
+        margin: 0;
+        display: block;
+        position: absolute;
+        bottom: 8px;
+        left: 14px;
+        z-index: 10;
+        transition: height 0.2s;
     }
 
-    .mini-seekbar-fill {
-        height: 100%;
-        background: #1db954;
-        width: 0%;
-        transition: width 0.5s linear;
+    .mini-seek-slider:active {
+        height: 6px;
+    }
+
+    .mini-seek-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #fff;
+        cursor: pointer;
+        opacity: 0;
+        transition: opacity 0.2s;
+    }
+
+    .mini-seek-slider:active::-webkit-slider-thumb {
+        opacity: 1;
     }
 
     .cardcontainer {
@@ -1502,52 +1592,27 @@ body {
     color: rgba(255,255,255,0.6);
 }
 
-/* ── VINYL DISC ── */
+/* ── NOW PLAYING ART ── */
 .vinyl-wrap {
-    width: min(280px, 72vw);
-    height: min(280px, 72vw);
-    margin: 8px 0 32px;
-    filter: drop-shadow(0 20px 40px rgba(0,0,0,0.7));
+    width: min(320px, 85vw);
+    height: min(320px, 85vw);
+    margin: 16px 0 32px;
+    border-radius: 12px;
+    overflow: hidden;
+    filter: drop-shadow(0 20px 40px rgba(0,0,0,0.5));
 }
 
 .vinyl {
     width: 100%;
     height: 100%;
-    border-radius: 50%;
-    background: radial-gradient(circle at 50%, #222 30%, #111 60%, #1a1a1a 100%);
     display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-    box-shadow: inset 0 0 0 2px rgba(255,255,255,0.05), 0 0 0 8px rgba(255,255,255,0.03), 0 0 0 16px rgba(255,255,255,0.02);
-}
-
-.vinyl.spinning {
-    animation: vinylSpin 3s linear infinite;
-}
-
-@keyframes vinylSpin {
-    from { transform: rotate(0deg); }
-    to   { transform: rotate(360deg); }
 }
 
 #vinyl-art {
-    width: 55%;
-    height: 55%;
-    border-radius: 50%;
+    width: 100%;
+    height: 100%;
     object-fit: cover;
-    filter: invert(0.5) brightness(0.8);
-    position: absolute;
-}
-
-.vinyl-hole {
-    width: 14%;
-    height: 14%;
-    border-radius: 50%;
-    background: #0a0a0a;
-    border: 2px solid rgba(255,255,255,0.08);
-    position: absolute;
-    z-index: 2;
+    display: block;
 }
 
 /* ── NOW PLAYING INFO ── */
@@ -1843,7 +1908,7 @@ body {
 .artist-page-actions,
 .mini-like-btn,
 .now-playing-meta-row,
-.lyrics-card,
+.vibe-visualizer-card,
 .sheet-drag-handle {
     display: none;
 }
@@ -1971,40 +2036,87 @@ body {
     font-family: "Poppins", sans-serif;
 }
 
-.lyrics-card {
+.vibe-visualizer-card {
     width: 100%;
-    background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.04));
+    background: linear-gradient(135deg, rgba(29, 185, 84, 0.15) 0%, rgba(0, 0, 0, 0.4) 100%);
     border-radius: 20px;
-    padding: 18px;
+    padding: 22px;
     box-sizing: border-box;
     margin-bottom: 24px;
-    border: 1px solid rgba(255,255,255,0.08);
+    border: 1px solid rgba(29, 185, 84, 0.2);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    display: flex;
+    flex-direction: column;
 }
 
-.lyrics-kicker {
-    margin: 0 0 10px;
+.vibe-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.vibe-kicker {
+    margin: 0;
     font-size: 11px;
     letter-spacing: 1.5px;
     text-transform: uppercase;
-    color: rgba(255,255,255,0.55);
+    color: #1db954;
     font-family: "Poppins", sans-serif;
-}
-
-.lyrics-line {
-    margin: 0;
-    font-size: 20px;
-    line-height: 1.4;
-    color: #fff;
     font-weight: 700;
+}
+
+.vibe-badge {
+    background: #1db954;
+    color: #000;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 3px 6px;
+    border-radius: 4px;
     font-family: "Poppins", sans-serif;
 }
 
-.lyrics-subline {
-    margin: 10px 0 0;
-    font-size: 13px;
-    line-height: 1.5;
-    color: rgba(255,255,255,0.65);
+.vibe-bars {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 6px;
+    height: 40px;
+    margin-bottom: 16px;
+}
+
+.vibe-bars .bar {
+    width: 6px;
+    background: #1db954;
+    border-radius: 3px;
+    animation: bounceBar 1.2s ease-in-out infinite alternate;
+    transform-origin: bottom;
+}
+
+.vibe-bars.paused .bar {
+    animation-play-state: paused;
+    transform: scaleY(0.15) !important;
+}
+
+.vibe-bars .bar:nth-child(1) { height: 16px; animation-delay: 0.1s; }
+.vibe-bars .bar:nth-child(2) { height: 28px; animation-delay: 0.4s; }
+.vibe-bars .bar:nth-child(3) { height: 40px; animation-delay: 0.2s; }
+.vibe-bars .bar:nth-child(4) { height: 20px; animation-delay: 0.5s; }
+.vibe-bars .bar:nth-child(5) { height: 32px; animation-delay: 0.3s; }
+.vibe-bars .bar:nth-child(6) { height: 24px; animation-delay: 0.6s; }
+.vibe-bars .bar:nth-child(7) { height: 36px; animation-delay: 0.15s; }
+
+@keyframes bounceBar {
+    0% { transform: scaleY(0.3); }
+    100% { transform: scaleY(1); }
+}
+
+.vibe-subtitle {
+    margin: 0;
+    font-size: 12px;
+    color: rgba(255,255,255,0.7);
     font-family: "Poppins", sans-serif;
+    text-align: center;
 }
 
 @media (max-width: 768px) {
@@ -2034,6 +2146,14 @@ body {
         margin: 0;
         background: rgba(255,255,255,0.08);
     }
+    
+    .desktop-search {
+        display: none !important;
+    }
+    
+    .mobile-search {
+        display: flex !important;
+    }
 
     .browse {
         display: none;
@@ -2048,13 +2168,13 @@ body {
     .artist-page-actions,
     .mini-like-btn,
     .now-playing-meta-row,
-    .lyrics-card,
+    .vibe-visualizer-card,
     .sheet-drag-handle {
         display: flex;
     }
 
     .mobile-home-shell {
-        padding: 16px 16px 4px;
+        padding: 72px 16px 4px;
     }
     
     .mobile-hero {
@@ -2102,13 +2222,13 @@ body {
     }
 
     .artist-page-header {
-        padding: 26px 18px 18px;
+        padding: 72px 18px 18px;
         border-bottom-left-radius: 26px;
         border-bottom-right-radius: 26px;
     }
 
     .search-page-header {
-        padding: 18px 16px 16px;
+        padding: 72px 16px 16px;
         border-bottom-left-radius: 24px;
         border-bottom-right-radius: 24px;
     }
@@ -2153,7 +2273,7 @@ body {
     }
 
     .mobile-library-header {
-        padding: 24px 16px 10px;
+        padding: 72px 16px 10px;
     }
 
     .mobile-library-header p:last-child {
@@ -2194,6 +2314,23 @@ body {
     .mobile-playlist-card span {
         color: rgba(255,255,255,0.6);
         font-size: 12px;
+    }
+
+    .mobile-library-search {
+        width: calc(100% - 28px);
+        background-color: rgba(255, 255, 255, 0.1);
+        border: none;
+        border-radius: 20px;
+        padding: 12px 16px;
+        color: white;
+        font-family: "Poppins", sans-serif;
+        font-size: 14px;
+        margin: 0 14px 16px 14px;
+        box-sizing: border-box;
+    }
+
+    .mobile-library-search::placeholder {
+        color: rgba(255, 255, 255, 0.5);
     }
 
     .mobile-library-row {
@@ -2239,7 +2376,7 @@ body {
     }
 
     .mobile-player {
-        bottom: 76px;
+        bottom: 90px;
         left: 10px;
         right: 10px;
         border-radius: 24px;
@@ -2250,7 +2387,7 @@ body {
     }
 
     .mobile-player-mini {
-        padding: 12px 14px;
+        padding: 12px 14px 18px 14px;
         gap: 10px;
     }
 
@@ -2289,7 +2426,7 @@ body {
         position: fixed;
         left: 10px;
         right: 10px;
-        bottom: 10px;
+        bottom: 20px; /* Increased bottom margin */
         z-index: 1200;
         justify-content: space-between;
         gap: 10px;
@@ -2453,4 +2590,194 @@ body {
     .search-summary-chips {
         margin-top: 14px;
     }
+
+    .left .create,
+    .left .songsList {
+        display: none !important;
+    }
+
+    .mobile-vibe-profile {
+        display: block !important;
+        margin: 20px 16px;
+    }
+
+    .vibe-card {
+        background: linear-gradient(135deg, #2a0845 0%, #6441A5 100%);
+        border-radius: 16px;
+        padding: 20px;
+        color: white;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .vibe-card h4 {
+        margin: 0 0 16px 0;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        opacity: 0.8;
+    }
+
+    .vibe-stats {
+        display: flex;
+        gap: 24px;
+        margin-bottom: 16px;
+    }
+
+    .vibe-stats .stat {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .stat-value {
+        font-size: 24px;
+        font-weight: 800;
+    }
+
+    .stat-label {
+        font-size: 12px;
+        opacity: 0.7;
+    }
+
+    .vibe-genre {
+        margin: 0;
+        font-size: 14px;
+        opacity: 0.9;
+    }
+
+    .vibe-bars-mini {
+        position: absolute;
+        bottom: 20px;
+        right: 20px;
+        display: flex;
+        align-items: flex-end;
+        gap: 4px;
+        height: 30px;
+    }
+
+    .vibe-bars-mini .bar {
+        width: 4px;
+        background: #1db954;
+        border-radius: 2px;
+        animation: bounceBar 1.2s ease-in-out infinite alternate;
+        transform-origin: bottom;
+    }
+    
+    .vibe-bars-mini .bar:nth-child(2) { animation-delay: 0.2s; height: 60%; }
+    .vibe-bars-mini .bar:nth-child(3) { animation-delay: 0.4s; height: 80%; }
+    .vibe-bars-mini .bar:nth-child(4) { animation-delay: 0.1s; height: 50%; }
+    .vibe-bars-mini .bar:nth-child(5) { animation-delay: 0.5s; height: 90%; }
+}
+
+/* Base CSS for mobile-vibe-profile */
+.mobile-vibe-profile {
+    display: none;
+}
+
+/* CUSTOM MODAL */
+.custom-modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    padding: 20px;
+}
+
+.custom-modal {
+    background: #242424;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 320px;
+    padding: 24px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    color: white;
+    font-family: "Poppins", sans-serif;
+    animation: modalPop 0.2s ease-out;
+}
+
+@keyframes modalPop {
+    from { transform: scale(0.9); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.custom-modal h3 {
+    margin: 0 0 16px 0;
+    font-size: 18px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.custom-modal-input {
+    width: 100%;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 12px;
+    border-radius: 8px;
+    color: white;
+    font-family: "Poppins", sans-serif;
+    font-size: 14px;
+    box-sizing: border-box;
+    outline: none;
+}
+
+.custom-modal-input:focus {
+    border-color: #1db954;
+}
+
+.modal-playlist-list-scroll {
+    max-height: 200px;
+    overflow-y: auto;
+    margin: 0 -12px;
+    padding: 0 12px;
+}
+
+.modal-playlist-item {
+    width: 100%;
+    text-align: left;
+    padding: 12px;
+    background: transparent;
+    border: none;
+    color: white;
+    font-family: "Poppins", sans-serif;
+    font-size: 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.modal-playlist-item:hover, .modal-playlist-item:active {
+    background: rgba(255,255,255,0.1);
+}
+
+.custom-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.custom-modal-actions button {
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-family: "Poppins", sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+}
+
+.modal-btn-cancel {
+    background: transparent;
+    color: white;
+}
+
+.modal-btn-confirm {
+    background: #1db954;
+    color: black;
 }

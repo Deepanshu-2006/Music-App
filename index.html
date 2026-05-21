@@ -3,8 +3,8 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="Spotify.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="stylesheet" href="Spotify.css?v=4">
     <title>Spotify - Web Player: Music For Everyone</title>
 </head>
 
@@ -13,19 +13,20 @@
         <div class="hamburger">
             <img src="svg/hamburger.svg" alt="menu">
         </div>
-        <div class="logo">
-            <img src="svg/logo.svg" alt="logo">
-        </div>
-        <div class="home">
-            <button><img src="svg/home.svg" alt="home"></button>
-        </div>
-        <div class="search flex items-center">
-            <img src="svg/search.svg" alt="search">
-            <input type="text" placeholder="What do you want to play?">
-            <div class="browse">
-                <img src="svg/browse.svg" alt="browse">
+        <div class="nav-greeting flex items-center" style="gap: 12px; position: absolute; left: 50%; transform: translateX(-50%);">
+            <h2 id="nav-greeting-text" style="font-size: 20px; font-weight: 800; color: #fff; margin: 0; font-family: 'Poppins', sans-serif;">Good day</h2>
+            <div class="equalizer" id="nav-equalizer" style="opacity: 0; margin-left: 8px; transition: opacity 0.3s;">
+                <span></span>
+                <span></span>
+                <span></span>
             </div>
         </div>
+
+        <div class="search desktop-search">
+            <img src="svg/search.svg" alt="search">
+            <input type="text" placeholder="What do you want to play?" class="main-search-input">
+        </div>
+
         <div class="content">
             <ul>
                 <li>Premium</li>
@@ -62,29 +63,28 @@
             <div class="songsList">
                 <ul></ul>
             </div>
-            <div class="legal">
-                <div class="group1">
-                    <ul>
-                        <li>Legal</li>
-                        <li>Safety & Privacy Center</li>
-                        <li>Privacy Policy</li>
-                        <li>Cookies</li>
-                    </ul>
+            <div class="mobile-vibe-profile">
+                <div class="vibe-card">
+                    <h4>Your Vibe Profile</h4>
+                    <div class="vibe-stats">
+                        <div class="stat">
+                            <span class="stat-value">124</span>
+                            <span class="stat-label">Hours</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-value">Top 1%</span>
+                            <span class="stat-label">Listener</span>
+                        </div>
+                    </div>
+                    <p class="vibe-genre">Top Genre: <strong>Punjabi Pop</strong></p>
+                    <div class="vibe-bars-mini">
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                    </div>
                 </div>
-                <div class="group2">
-                    <ul>
-                        <li>About Ads</li>
-                        <li>Accessibility</li>
-                    </ul>
-                </div>
-                <div class="group3">
-                    <ul>
-                        <li>Cookies</li>
-                    </ul>
-                </div>
-            </div>
-            <div class="language-btn">
-                <img src="svg/globe.svg" alt="globe">English
             </div>
         </div>
         <div class="right">
@@ -92,7 +92,7 @@
             <div id="home-view">
                 <div class="mobile-home-shell">
                     <div class="mobile-hero">
-                        <p class="mobile-hero-kicker">Good evening</p>
+                        <p class="mobile-hero-kicker" id="home-greeting-text">Good evening</p>
                         <h1>Pick up where you left off</h1>
                         <p class="mobile-hero-copy">Jump back into your latest artists, favorite tracks, and quick picks without digging around.</p>
                         <div class="mobile-section-head">
@@ -173,11 +173,15 @@
             </div>
             <!-- SEARCH RESULTS PAGE (mobile only) -->
             <div id="search-results-page" style="display:none; padding-bottom:100px;">
-                <div class="artist-page-header search-page-header" id="search-page-header" style="background: linear-gradient(to bottom, #1a1e2d 0%, #121212 100%);">
+                <div class="artist-page-header search-page-header" id="search-page-header" style="background: linear-gradient(to bottom, #1a1e2d 0%, #121212 100%); flex-direction: column; align-items: flex-start; gap: 16px;">
                     <button class="back-btn" id="search-back-btn">
                         <img src="svg/previous.svg" alt="back"> Back
                     </button>
                     <h1 id="search-results-title" style="font-size:26px; font-weight:900; font-family:'Poppins',sans-serif; color:#fff; margin:0;"></h1>
+                    <div class="search mobile-search" style="width: 100%; max-width: 100%; margin: 0;">
+                        <img src="svg/search.svg" alt="search">
+                        <input type="text" placeholder="What do you want to play?" class="main-search-input">
+                    </div>
                 </div>
                 <div class="search-page-shell">
                     <div class="search-summary-card" id="search-summary-card">
@@ -197,6 +201,7 @@
                     <button class="mobile-library-create-btn" id="mobile-library-create-btn">New playlist</button>
                 </div>
                 <div class="mobile-playlist-list" id="mobile-playlist-list"></div>
+                <input type="text" id="mobile-library-search" class="mobile-library-search" placeholder="Find in songs...">
                 <div class="mobile-library-list" id="mobile-library-list"></div>
             </div>
         </div>
@@ -224,9 +229,7 @@
                 </button>
             </div>
         </div>
-        <div class="mini-seekbar">
-            <div class="mini-seekbar-fill" id="mini-seekbar-fill"></div>
-        </div>
+        <input type="range" class="mini-seek-slider" id="mini-seek-slider" value="0" min="0" max="100">
     </div>
 
     <!-- NOW PLAYING FULL SHEET -->
@@ -244,7 +247,6 @@
             <div class="vinyl-wrap" id="vinyl-wrap">
                 <div class="vinyl" id="vinyl-disc">
                     <img src="svg/music.svg" alt="art" id="vinyl-art">
-                    <div class="vinyl-hole"></div>
                 </div>
             </div>
             <div class="now-playing-info">
@@ -254,21 +256,6 @@
             <div class="now-playing-meta-row">
                 <button class="np-like-btn" id="np-like-btn">♡ Save</button>
                 <span class="np-swipe-hint">Swipe left or right to skip</span>
-            </div>
-            <div class="now-playing-artist-shelf" id="np-artist-shelf">
-                <div class="np-shelf-header">
-                    <div>
-                        <p class="np-shelf-kicker">Artist</p>
-                        <h2 class="np-shelf-title" id="np-shelf-title">More from this artist</h2>
-                    </div>
-                    <button class="np-open-artist-btn" id="np-open-artist-btn">Open artist page</button>
-                </div>
-                <div class="np-artist-list" id="np-artist-list"></div>
-            </div>
-            <div class="lyrics-card">
-                <p class="lyrics-kicker">Vibe check</p>
-                <p class="lyrics-line" id="np-lyric-line">Tap play and let the track take over.</p>
-                <p class="lyrics-subline" id="np-lyric-subline">We can turn this into a real lyrics panel later too.</p>
             </div>
             <div class="now-playing-seek">
                 <input type="range" class="np-seek-slider" id="np-seek-slider" value="0" min="0" max="100">
@@ -292,6 +279,32 @@
                 <span>🔈</span>
                 <input type="range" class="np-volume-slider" id="np-volume-slider" min="0" max="1" step="0.01" value="1">
                 <span>🔊</span>
+            </div>
+            <div class="vibe-visualizer-card">
+                <div class="vibe-header">
+                    <p class="vibe-kicker">Live Audio Vibe</p>
+                    <span class="vibe-badge">HQ</span>
+                </div>
+                <div class="vibe-bars" id="vibe-bars">
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                </div>
+                <p class="vibe-subtitle">Immersive playback active.</p>
+            </div>
+            <div class="now-playing-artist-shelf" id="np-artist-shelf">
+                <div class="np-shelf-header">
+                    <div>
+                        <p class="np-shelf-kicker">Artist</p>
+                        <h2 class="np-shelf-title" id="np-shelf-title">More from this artist</h2>
+                    </div>
+                    <button class="np-open-artist-btn" id="np-open-artist-btn">Open artist page</button>
+                </div>
+                <div class="np-artist-list" id="np-artist-list"></div>
             </div>
         </div>
     </div>
@@ -350,6 +363,18 @@
         <div class="songtime"></div>
     </div>
     </div>
+    <!-- CUSTOM MODAL -->
+    <div class="custom-modal-overlay" id="custom-modal-overlay" style="display:none;">
+        <div class="custom-modal" id="custom-modal">
+            <h3 id="custom-modal-title">Title</h3>
+            <div id="custom-modal-body"></div>
+            <div class="custom-modal-actions" id="custom-modal-actions">
+                <button class="modal-btn-cancel" id="custom-modal-cancel">Cancel</button>
+                <button class="modal-btn-confirm" id="custom-modal-confirm">Confirm</button>
+            </div>
+        </div>
+    </div>
+    
     <script src="Spotify.js"></script>
 </body>
 
